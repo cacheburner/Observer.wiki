@@ -53,3 +53,19 @@ To remove a method for turning a seed into a private key
 2. Remove it from `priv_gen_functions`
 
 Easy right? Just write a function that takes a seed and turns it into 32 characters (really 256 bits, since private keys are numbers).
+
+## Important note about the Array struct
+`struct Array` is a modified array that stores pointers to `struct key_set`s. You can find it's definition in `keys.h`, but what you won't find there is the following important message. 
+
+When we call `free_Array`, our intention is to essentially destroy all key_sets held within the array. We do this because we no longer need it, and hoarding memory is bad, however, *there can be unintended consequences if you don't understand this data structure*. Let's say you have two Arrays:
+* `old`
+* `new`
+
+Assume your goal is to move all the elements of `old` into `new`, this is pretty easy, all we have to do is iterate over each element in `old.array` and call `push_Array(&new, old.array[current_index]);`, right? That wasn't too bad, and now that we're done with `old` we should free it, so we call `free_Array(&old);`.
+
+The thing is, both `old.array` and `new.array` store pointers to heap allocated `key_sets`, they don't actually store the `key_sets` themselves, just references to them. When we free `old`, we free all the elements in it as well, the catch is that `new` stores **the exact same references**, so we've essentially lost all the records in `new` as well.
+
+### Well now what?
+This happened because I wanted to save space. The `key_set` struct is a lot bigger than pointer, so I thought storing multiple copies on the heap would be dangerous (considering how many `key_sets` I assumed would be on the heap). Luckily, to fix this issue, we can just free `old` without freeing the elements in it, since they will eventually be deallocated when we call `free_Array(&new);`.
+
+*There are* cases when you can't free `old` until you're done with `new`, for example, if `new` is a subset of `old`. In this case, your best bet is to free `new.array`, and then call `free_Array(&old)`, since `old` is the greater set.
