@@ -1,8 +1,10 @@
 # Welcome to the Observer wiki!
 
-> Details of the code will be added in the coming weeks, for now, a basic overview of what the plan is should be enough. At the bottom of the page is a quick tutorial on how to add or remove methods for turning seeds into private keys.
+The goal of this wiki is to be a good place to get you up to speed on how this software works and what it can do.
+It's still a work in progress, I'm more focused on building the functionality and making it run as fast as possible.
 
-Eventually, Observer will be fragmented into three programs. 
+This first page gives a brief overview of what the final project should look like.
+
 ## Part 1 - Generating Addresses
 The program currently under development can generate and store key sets (private key, seed, and 3 bitcoin address types) in a database by taking ASCII text "seeds" as inputs and turning them into private keys through 1+ method(s). I'll explain how seeds become private keys, since it is not bitcoin-specific, after parts 2 and 3.
 
