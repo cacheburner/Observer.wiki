@@ -1,6 +1,12 @@
-## Key_set struct
-* Write up in progress
-## Array struct
+### Key_set struct
+> Defined in *keys.h*
+
+The `key_set` struct stores the results of the process of turning a seed into a bitcoin address. A `key_set` includes the original seed, the private key, as well as the three types of bitcoin addresses we generate. By storing the results in an easy to access struct, we simplify other operations that might involve private keys or bitcoin addresses, like sorting them in an array, finding duplicate private keys, etc.
+
+The only notable property is `key_set::seed`. While all the other properties are `char` arrays, the `seed` property is a pointer to a string. This is because seed length can vary, so allocating the maximum amount of space would be wasteful.
+### Array struct
+> Defined in *keys.h*
+
 `struct Array` is a slightly modified array. 
 * `Array::array` is an array that stores pointers to `struct key_set`s.
 * `Array::used` is a counter that describes the number of elements that are currently indexed in `Array::array`.
