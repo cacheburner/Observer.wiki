@@ -6,12 +6,14 @@ It's still a work in progress and I'm currently more focused on building the fun
 *This first page gives a brief overview of what the final project should look like.*
 
 ## Part 1 - Generating Addresses
-The program currently under development can generate and store key sets (private key, seed, and 3 bitcoin address types) in a database by taking ASCII text "seeds" as inputs and turning them into private keys through 1+ method(s). I'll explain how seeds become private keys, since it is not bitcoin-specific, after parts 2 and 3.
+The program currently under development can generate and store key sets (private key, seed, and 3 bitcoin address types) in a database by taking ASCII text "seeds" as inputs and turning them into private keys through 1+ method(s).
+
+I'd like to add support for other encodings for seeds, but that probably won't happen for a while. Another cool feature could be a program that takes seeds and creates combinations of the input seeds.
 
 ## Part 2 - Watching Addresses with Funds
-The second program to be built will take all bitcoin addresses that have ever or currently have bitcoin associated with them and add them to a bloom filter to see if Observers database contains the private key to any of them. Additionally, this program will continuously watch the bitcoin network for new addresses to add to the bloom filter. 
+The second part will take all bitcoin addresses that have ever or currently have bitcoin associated with them and add them to a bloom filter to see if Observers database contains the private key to any of them. Additionally, this program will continuously watch the bitcoin network for new addresses to add to the bloom filter. 
 ### Implementation
-I haven't decided whether this program will scan the UTxO set using Bitcoin Core's JSON-RPC API or if I should take the easy route and have it read all tx outputs from blocks indexed by block explorers like blockchain.com. At the moment, I like the first option better because it adheres to the motto of "Don't trust, verify" that's deeply ingrained in both cryptography and bitcoin, however, not many people run full nodes, so it might be better to trust reputable block explorers.
+Looking at all addresses ever used is cool in its own right, but it's not likely we'll move any funds this way. To actually discover addresses with funds, we have to look at the UTxO set. Further, we could watch the mempool to see if we control any "*receiving*" addresses, in which case we can prepare for when they become UTxO in the next block.
 
 ## Part 3 - "Borrowing Bitcoin"
 I haven't put much thought into this one yet, but on the incredibly small chance that this software ever discovers a key, I'd like to offer the owner a reliable and open method of transferring the ownership to a more secure address. 
