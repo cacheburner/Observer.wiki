@@ -19,14 +19,14 @@ This design prioritizes memory by offloading the `update` array first. Freeing t
 ## Downloading Addresses from S3
 This feature is still fairly new, so I'm working out some kinks. As explained elsewhere, *Observer* is a collection of tools that can be used to move bitcoin from weak addresses. As a side experiment, I thought it would be interesting to find out how many weak addresses have been used since the first block.
 
-The thing is, to build a database of all the addresses ever used, you need to parse the entire blockchain; that's around 230GB. To make matters worse, many addresses have been reused, potentially hundreds of times, so attempting to insert every address you find into a database is very naive.
+The thing is, to build a database of all the addresses ever used, you need to parse the entire blockchain; that's around 230GB. To make matters worse, a lot of addresses have been reused, so you trying to insert every address you find into a database is would be incredibly slow.
 
-To work around this (*and to make it easier for others using this software*), I parsed the blockchain and stored all the addresses in an S3 bucket with public read access. I wrote a script that can download a defined range of blocks, say from block 4000 to 5000, then saves the result as a serialized python object in the following format.
+To get around this, I parsed the blockchain and stored all the addresses in an S3 bucket with public read access. My script downloads a range of blocks, ex. from block 4000 to 5000, then saves the result as a serialized python object in the following format.
     
     obj = {"block": int, "addresses": set()}
-This made it easy to run concurrent downloads, so I ran this script on different segments of the blockchain, downloading blocks from [blockchain.com](https://www.blockchain.com) in parallel on several memory-optimized Amazon EC2 instances, occasionally uploading results to S3. In total, there are close to 20GB of bitcoin addresses. To make the download and database inserts easier, I broke them up into *~500MB* files.
+This made it easy to run concurrent downloads, so I used a few [memory-optimized EC2](https://aws.amazon.com/ec2/instance-types/r5/) instances to download 50k blocks in parallel from [blockchain.com](https://www.blockchain.com). Occasionally, they would upload the results to S3. In total, there are nearly 19GB of bitcoin addresses. To make the download and database inserts easier, I broke them up into *~500MB* files.
 
-While each file contains unique addresses, it's unlikely that the addresses between 2+ files are unique. For example, `File A` and `File B` might have addresses in common. To combat this, I'm currently relying on `INSERT OR IGNORE ...` statements. This is not ideal, as they become much slower as the table increases, so I might have to do what I did for the private key table.
+While each file contains unique addresses, it's unlikely that the addresses between 2+ files are unique. For example, `File A` and `File B` might have addresses in common. I'm currently relying on `INSERT OR IGNORE ...` statements to deal with this, but it's not really ideal. As the table size increases, the inserts become much slower.
 
 
 ***
