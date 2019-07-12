@@ -1,20 +1,22 @@
 ## Background
-The sets of addresses *Observer* has to deal with are pretty large, some contain several hundreds of millions of records, and since this is somewhat time-sensitive software (*must be ready to move funds by the next block*), finding shortcuts and maintaining a low memory footprint is essential.
+The sets of addresses *Observer* has to deal with are pretty large, some contain several hundreds of millions of records. Since this is "*sort of*" time-sensitive software (*must be ready to move funds by the next block*), finding shortcuts and maintaining a low memory footprint is essential.
 
-### Storing Private Keys
-Since *SQLite3* cannot handle concurrent access, we have to optimize our queries.
+*SQLite3* cannot handle concurrent access, so we have to keep the number of disk operations at a minimum. I've tried to limit disk operations by performing large queries within single or few transactions. This is risky; if something goes wrong in the middle of execution (ex. loss of power), no data will be written to disk.
+
+## Storing Private Keys
+`generate_keys.c` accesses the database a total of three times (*1 read -- 2 writes*). This is primarily thanks to the private key bloom filter.
 1. Test if a key is in the *private key bloom filter*.
     * if it is, add it to the `check` array, since it might be in the database already.
     * if it is not, add it to the `update` array, as it is not in the database.
-2. Take all keys in the `update` array and insert them into the database.
+2. Insert all the keys in the `update` array into the database.
 3. Query the database to see if any keys in the `check` array are in the database.
     * Find the difference between the `check` array and the result of the query. 
-    * This resulting set is all the addresses that were *not* found in the database.
-4. Insert all elements from the set calculated in step 3.
+    * The final set is all the addresses that were *not* found in the database.
+4. Insert all elements from the final set calculated in step 3.
 
-This design prioritizes memory by offloading the `update` array first. With this memory being freed, *Observer* has space to store the incoming query result of **step 3**. Additionally, we only ever query the database for the addresses that we aren't sure exist, thereby avoiding wasteful disk I/O.
+This design prioritizes memory by offloading the `update` array first. Freeing this memory is important as it makes space for the incoming query result of **step 3**. Additionally, we only ever query the database for the addresses that we aren't sure exist, thereby avoiding expensive disk I/O.
 
-### Downloading Addresses from S3
+## Downloading Addresses from S3
 This feature is still fairly new, so I'm working out some kinks. As explained elsewhere, *Observer* is a collection of tools that can be used to move bitcoin from weak addresses. As a side experiment, I thought it would be interesting to find out how many weak addresses have been used since the first block.
 
 The thing is, to build a database of all the addresses ever used, you need to parse the entire blockchain; that's around 230GB. To make matters worse, many addresses have been reused, potentially hundreds of times, so attempting to insert every address you find into a database is very naive.
