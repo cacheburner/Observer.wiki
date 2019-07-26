@@ -16,12 +16,11 @@ To find addresses with funds, we have to scan the [*UTxO* set](https://github.co
 I think a good prototype is to watch the mempool to see if we control any addresses that will *receive* bitcoin,  then, we can prepare for when they become UTxO in the next few blocks, at which point we will move it.
 
 So eventually, the entire thing may look like so:
+
 1. Generate address
-2. See if this address has ever been used
-    * If yes, check the UTxO set
-        * If in UTxO set, move funds to a new secure address and let owner know how to reclaim, then return to step 1.
-        * Otherwise, store address in bloom filter and database for step 3.
-    * Otherwise, store address in bloom filter and database for step 3.
+2. See if this address has ever been used/or if it is in the UTxO set.
+    * If it's in UTxO set, move the funds to a new secure address and let the owner know how to reclaim them, then return to step 1.
+    * Otherwise, store address in a bloom filter and the database for step 3.
 3. Compare current mempool to bloom filter of generated addresses
     * If the bloom filter determines that we might receive funds
         * Check the database for the address, if it exists wait for it to become UTxO, then move it and let owner know how to reclaim it. 
