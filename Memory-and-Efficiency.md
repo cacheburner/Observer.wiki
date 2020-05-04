@@ -19,7 +19,7 @@ This design prioritizes memory by offloading the `update` array first. Freeing t
 ## Downloading Addresses from S3
 This feature is still fairly new, so I'm working out some kinks. As explained elsewhere, *Observer* is a collection of tools that can be used to move bitcoin from weak addresses. As a side experiment, I thought it would be interesting to find out how many weak addresses have been used since the first block.
 
-The thing is, to build a database of all the addresses ever used, you need to parse the entire blockchain; that's around 230GB. To make matters worse, a lot of addresses have been reused, so you trying to insert every address you find into a database is would be incredibly slow.
+The thing is, to build a database of all the addresses ever used, you need to parse the entire blockchain; that's around 230GB. To make matters worse, a lot of addresses have been reused, so trying to insert every address you find into a database would be incredibly slow.
 
 To get around this, I parsed the blockchain and stored all the addresses in an S3 bucket with public read access. My script downloads a range of blocks, ex. from block 4000 to 5000, then saves the result as a serialized python object in the following format.
     
