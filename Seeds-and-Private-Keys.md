@@ -1,5 +1,5 @@
 ## What is the difference
-*Seeds* are not the same as *private keys*, at least *most* of the time. You can think of a seed as the *input* to some function and a private key as the *output*.
+Seeds are not the same as private keys, at least *most* of the time. You can think of a seed as the *input* to some function and a private key as the *output*.
 
 Seeds can range anywhere from 0 to 32 characters in length **(**`ASCII`/`UTF-8`, as long as 1 character = 1 byte **)**. Private keys are **always** 32 bytes, because they're actually 256 bit numbers. Seeds can vary in length because the conversion functions that we use ensure the output will always be 32 characters long.
 
